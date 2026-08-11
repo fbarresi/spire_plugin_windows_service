@@ -157,6 +157,11 @@ This plugin is only supported on Windows. On non-Windows platforms, the
 plugin builds but returns `Unimplemented` for `Configure`/`Attest`, matching
 the behavior of the built-in `windows` plugin.
 
+## Example agent configuration
+
+See [`examples/agent.conf`](examples/agent.conf) for a sample SPIRE Agent
+configuration file showing how to load and configure this plugin.
+
 ## Building
 
 ```powershell
