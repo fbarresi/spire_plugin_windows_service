@@ -1,0 +1,62 @@
+name: Release
+
+# Builds the windows_service WorkloadAttestor plugin for Windows/amd64 and
+# publishes the binary, together with its SHA256 checksum, as assets on a
+# GitHub Release whenever a "v*" tag is pushed.
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: windows-latest
+    env:
+      GOOS: windows
+      GOARCH: amd64
+      BINARY_NAME: spire_plugin_windows_service_windows_amd64.exe
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: Run tests
+        run: go test ./...
+
+      - name: Build Windows amd64 binary
+        run: go build -trimpath -ldflags="-s -w" -o "${{ env.BINARY_NAME }}" ./cmd
+
+      - name: Compute SHA256 checksum
+        shell: pwsh
+        run: |
+          $hash = (Get-FileHash -Path "${{ env.BINARY_NAME }}" -Algorithm SHA256).Hash.ToLower()
+          "$hash  ${{ env.BINARY_NAME }}" | Out-File -FilePath "${{ env.BINARY_NAME }}.sha256" -Encoding ascii -NoNewline
+          "checksum=$hash" >> $env:GITHUB_ENV
+
+      - name: Create release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            ${{ env.BINARY_NAME }}
+            ${{ env.BINARY_NAME }}.sha256
+          body: |
+            ## Windows amd64 binary
+
+            | File | SHA256 |
+            |------|--------|
+            | `${{ env.BINARY_NAME }}` | `${{ env.checksum }}` |
+
+            Use the checksum above as `plugin_checksum` in the SPIRE Agent
+            `WorkloadAttestor "windows_service"` plugin configuration. See
+            [examples/agent.conf](https://github.com/${{ github.repository }}/blob/main/examples/agent.conf)
+            for a full example.
+          generate_release_notes: true

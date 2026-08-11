@@ -162,6 +162,15 @@ the behavior of the built-in `windows` plugin.
 See [`examples/agent.conf`](examples/agent.conf) for a sample SPIRE Agent
 configuration file showing how to load and configure this plugin.
 
+## Releases
+
+Pushing a `v*` tag (e.g. `v1.0.0`) triggers the
+[Release workflow](.github/workflows/release.yml), which builds the
+Windows amd64 plugin binary, computes its SHA256 checksum, and publishes
+both as assets on a GitHub Release. Use that checksum as the
+`plugin_checksum` value in your agent configuration (see
+[examples/agent.conf](examples/agent.conf)).
+
 ## Building
 
 ```powershell
